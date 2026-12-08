@@ -126,6 +126,8 @@ export const mapClassToNumber = {
   "Basic 6": 6,
   "Basic 7": 7,
   "Basic 8": 8,
+  "Basic 9": 9,
+
 };
 
 export const pickerData = {
