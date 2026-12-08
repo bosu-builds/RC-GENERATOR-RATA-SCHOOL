@@ -1,250 +1,199 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="color-scheme" content="light" />
-    <meta name="supported-color-schemes" content="light" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
-    <title>Report Card Generator</title>
-    <script src="./wrappers/dexie.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <link rel="stylesheet" href="./rcDataCollection/style.css" />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0"
-    />
-  </head>
-  <body>
-    <h2>Report Card Generator</h2>
 
-    <div id="activity-box" class="activity-box">
-      <button id="view-students-btn" class="activity-btn secondary">
-        <span class="material-symbols-outlined">groups</span> View All Students
-      </button>
-      <button id="syncVaultBtn" class="activity-btn secondary">
-        🔄 Sync Master Vault
-      </button>
-      <!-- <button id="add-student-btn" class="activity-btn secondary">
-        <span class="material-symbols-outlined">person_add</span> Add Students
-      </button> -->
-      <button id="sba-btn" class="activity-btn secondary">
-        <span class="material-symbols-outlined">add_task</span> Enter SBA
-      </button>
-      <button id="exam-btn" class="activity-btn primary">
-        <span class="material-symbols-outlined">edit_document</span> Enter Exams
-      </button>
-      <button id="performance-btn" class="activity-btn secondary">
-        <span class="material-symbols-outlined">assessment</span> Enter
-        Performance
-      </button>
-      <button id="genRepCardBtn" class="activity-btn secondary">
-        <span class="material-symbols-outlined">description</span> Generate
-        Report Card
+<head>
+  <meta charset="UTF-8" />
+  <meta name="color-scheme" content="light" />
+  <meta name="supported-color-schemes" content="light" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Report Card Generator</title>
+  <script src="./wrappers/dexie.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="./rcDataCollection/style.css" />
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+</head>
+
+<body>
+  <h2>Report Card Generator</h2>
+
+  <div id="activity-box" class="activity-box">
+    <button id="view-students-btn" class="activity-btn secondary">
+      <span class="material-symbols-outlined">groups</span> View All Students
+    </button>
+    <button id="syncVaultBtn" class="activity-btn secondary">
+      🔄 Sync Master Vault
+    </button>
+    <button id="add-student-btn" class="activity-btn secondary">
+      <span class="material-symbols-outlined">person_add</span> Add Students
+    </button>
+    <button id="sba-btn" class="activity-btn secondary">
+      <span class="material-symbols-outlined">add_task</span> Enter SBA
+    </button>
+    <button id="exam-btn" class="activity-btn primary">
+      <span class="material-symbols-outlined">edit_document</span> Enter Exams
+    </button>
+    <button id="performance-btn" class="activity-btn secondary">
+      <span class="material-symbols-outlined">assessment</span> Enter
+      Performance
+    </button>
+    <button id="genRepCardBtn" class="activity-btn secondary">
+      <span class="material-symbols-outlined">description</span> Generate
+      Report Card
+    </button>
+  </div>
+
+  <!-- Report Card Generation Form (Step 1: Select Cohort) -->
+  <form id="report-card-form" class="hidden">
+    <h3>Generate Report Card - Step 1</h3>
+    <label>Class:</label>
+    <input type="text" id="rc-grade" readonly placeholder="Select Class" required />
+    <label>Term:</label>
+    <input type="text" id="rc-term" readonly value="3" required />
+    <label>Year:</label>
+    <input type="text" id="rc-year" readonly value="2026" required />
+    <label>Student Name:</label>
+    <input type="text" id="rc-student" readonly placeholder="Tap to select student..." required />
+    <button id="goBackToHomePageFromReportCard" type="button">
+      Go Back Home
+    </button>
+    <button id="generateReportCardBtn" type="submit">
+      Generate Report Card
+    </button>
+  </form>
+
+  <form id="addStudentForm" class="hidden">
+    <h3>Register New Student</h3>
+    <label>Student Name:</label>
+    <input type="text" id="new-student-name" required />
+    <label>Class:</label>
+    <input type="text" id="new-grade" readonly placeholder="Select Class" required />
+    <label>Term:</label>
+    <input type="text" id="new-term" readonly value="1" required />
+    <label>Year:</label>
+    <input type="text" id="new-year" readonly value="2026" required />
+    <button id="saveNewStudentBtn" type="submit">Save to Database</button>
+    <button id="goBackToHomePageFromAddStudent" type="button">
+      Go Back Home
+    </button>
+  </form>
+
+  <form id="assignmentForm" class="hidden">
+    <label>Year:</label>
+    <input type="text" id="assignment-year" readonly value="2026" required />
+    <label>Class:</label>
+    <input type="text" id="assignment-grade" readonly placeholder="Select Class" required />
+    <label>Term:</label>
+    <input type="text" id="assignment-term" readonly value="3" required />
+    <label>Subject:</label>
+    <input type="text" id="assignment-subject" readonly placeholder="Select Subject" required />
+    <label>Assignment Type:</label>
+    <input type="text" id="assignment-type" readonly placeholder="Select Type" required />
+    <label>Assignment Number:</label>
+    <input type="text" id="assignment-number" placeholder="e.g. 5" required />
+    <label>Max Score:</label>
+    <input type="number" id="assignment-max" placeholder="e.g. 10" required />
+    <label>Date Given:</label>
+    <input type="date" id="assignment-date" required />
+    <button id="saveAssignment" type="submit">Enter Student Scores</button>
+  </form>
+
+  <div id="grading-container" class="hidden">
+    <div class="grading-header">
+      <h3 id="grading-title">Grading</h3>
+      <span id="grading-subtitle">Max Score: --</span>
+    </div>
+    <table class="grading-table">
+      <thead>
+        <tr>
+          <th>Student Name</th>
+          <th>Score</th>
+        </tr>
+      </thead>
+      <tbody id="student-list-body"></tbody>
+    </table>
+    <div class="grading-actions">
+      <button id="save-scores-btn" class="activity-btn primary">
+        Save & Exit
       </button>
     </div>
+  </div>
 
-    <!-- Report Card Generation Form (Step 1: Select Cohort) -->
-    <form id="report-card-form" class="hidden">
-      <h3>Generate Report Card - Step 1</h3>
-      <label>Class:</label>
-      <input
-        type="text"
-        id="rc-grade"
-        readonly
-        placeholder="Select Class"
-        required
-      />
-      <label>Term:</label>
-      <input type="text" id="rc-term" readonly value="3" required />
-      <label>Year:</label>
-      <input type="text" id="rc-year" readonly value="2026" required />
-      <label>Student Name:</label>
-      <input
-        type="text"
-        id="rc-student"
-        readonly
-        placeholder="Tap to select student..."
-        required
-      />
-      <button id="goBackToHomePageFromReportCard" type="button">
-        Go Back Home
-      </button>
-      <button id="generateReportCardBtn" type="submit">
-        Generate Report Card
-      </button>
-    </form>
+  <form id="Exam-Entry-Info" class="hidden">
+    <h3>Exam Entry - Step 1</h3>
+    <label>Class:</label>
+    <input type="text" id="grade" readonly required />
+    <label>Term:</label>
+    <input type="text" id="term" readonly value="3" required />
+    <label>Year:</label>
+    <input type="text" id="year" readonly value="2026" required />
+    <label>Subject Name:</label>
+    <input type="text" id="subjectName" placeholder="Tap to select subject..." readonly required />
+    <button id="goBackToHomePageFromStudentForm" type="button">
+      Go Back Home
+    </button>
+    <button id="Next-Exam-Entry-Info" type="submit">Next</button>
+  </form>
 
-    <form id="addStudentForm" class="hidden">
-      <h3>Register New Student</h3>
-      <label>Student Name:</label>
-      <input type="text" id="new-student-name" required />
-      <label>Class:</label>
-      <input
-        type="text"
-        id="new-grade"
-        readonly
-        placeholder="Select Class"
-        required
-      />
-      <label>Term:</label>
-      <input type="text" id="new-term" readonly value="3" required />
-      <label>Year:</label>
-      <input type="text" id="new-year" readonly value="2026" required />
-      <button id="saveNewStudentBtn" type="submit">Save to Database</button>
-      <button id="goBackToHomePageFromAddStudent" type="button">
-        Go Back Home
-      </button>
-    </form>
+  <form id="SBA-Entry-Info" class="hidden">
+    <h3>SBA Entry - Step 1</h3>
+    <label>Class:</label>
+    <input type="text" id="sba-grade" readonly required />
+    <label>Term:</label>
+    <input type="text" id="sba-term" readonly value="3" required />
+    <label>Year:</label>
+    <input type="text" id="sba-year" readonly value="2026" required />
+    <label>Subject Name:</label>
+    <input type="text" id="sba-subjectName" placeholder="Tap to select subject..." readonly required />
+    <button id="goBackToHomePageFromSBAForm" type="button">
+      Go Back Home
+    </button>
+    <button id="Next-SBA-Entry-Info" type="submit">Next</button>
+  </form>
 
-    <form id="assignmentForm" class="hidden">
-      <label>Year:</label>
-      <input type="text" id="assignment-year" readonly value="2026" required />
-      <label>Class:</label>
-      <input
-        type="text"
-        id="assignment-grade"
-        readonly
-        placeholder="Select Class"
-        required
-      />
-      <label>Term:</label>
-      <input type="text" id="assignment-term" readonly value="3" required />
-      <label>Subject:</label>
-      <input
-        type="text"
-        id="assignment-subject"
-        readonly
-        placeholder="Select Subject"
-        required
-      />
-      <label>Assignment Type:</label>
-      <input
-        type="text"
-        id="assignment-type"
-        readonly
-        placeholder="Select Type"
-        required
-      />
-      <label>Assignment Number:</label>
-      <input type="text" id="assignment-number" placeholder="e.g. 5" required />
-      <label>Max Score:</label>
-      <input type="number" id="assignment-max" placeholder="e.g. 10" required />
-      <label>Date Given:</label>
-      <input type="date" id="assignment-date" required />
-      <button id="saveAssignment" type="submit">Enter Student Scores</button>
-    </form>
-
-    <div id="grading-container" class="hidden">
-      <div class="grading-header">
-        <h3 id="grading-title">Grading</h3>
-        <span id="grading-subtitle">Max Score: --</span>
-      </div>
-      <table class="grading-table">
+  <div id="sba-grading-container" class="hidden">
+    <div class="exam-grading-header">
+      <h3 id="sba-grading-title">SBA Subject Grading</h3>
+    </div>
+    <div class="exam-table-responsive">
+      <table class="exam-grading-table">
         <thead>
           <tr>
             <th>Student Name</th>
-            <th>Score</th>
+            <th style="text-align: center; width: 100px">Score</th>
           </tr>
         </thead>
-        <tbody id="student-list-body"></tbody>
+        <tbody id="sba-student-list-body"></tbody>
       </table>
-      <div class="grading-actions">
-        <button id="save-scores-btn" class="activity-btn primary">
-          Save & Exit
-        </button>
-      </div>
     </div>
-
-    <form id="Exam-Entry-Info" class="hidden">
-      <h3>Exam Entry - Step 1</h3>
-      <label>Class:</label>
-      <input type="text" id="grade" readonly required />
-      <label>Term:</label>
-      <input type="text" id="term" readonly value="3" required />
-      <label>Year:</label>
-      <input type="text" id="year" readonly value="2026" required />
-      <label>Subject Name:</label>
-      <input
-        type="text"
-        id="subjectName"
-        placeholder="Tap to select subject..."
-        readonly
-        required
-      />
-      <button id="goBackToHomePageFromStudentForm" type="button">
-        Go Back Home
+    <div class="exam-grading-actions">
+      <button id="save-sba-scores-btn" class="activity-btn primary">
+        <span class="material-symbols-outlined">save</span> Save SBA Records
       </button>
-      <button id="Next-Exam-Entry-Info" type="submit">Next</button>
-    </form>
-
-    <form id="SBA-Entry-Info" class="hidden">
-      <h3>SBA Entry - Step 1</h3>
-      <label>Class:</label>
-      <input type="text" id="sba-grade" readonly required />
-      <label>Term:</label>
-      <input type="text" id="sba-term" readonly value="3" required />
-      <label>Year:</label>
-      <input type="text" id="sba-year" readonly value="2026" required />
-      <label>Subject Name:</label>
-      <input
-        type="text"
-        id="sba-subjectName"
-        placeholder="Tap to select subject..."
-        readonly
-        required
-      />
-      <button id="goBackToHomePageFromSBAForm" type="button">
-        Go Back Home
-      </button>
-      <button id="Next-SBA-Entry-Info" type="submit">Next</button>
-    </form>
-
-    <div id="sba-grading-container" class="hidden">
-      <div class="exam-grading-header">
-        <h3 id="sba-grading-title">SBA Subject Grading</h3>
-      </div>
-      <div class="exam-table-responsive">
-        <table class="exam-grading-table">
-          <thead>
-            <tr>
-              <th>Student Name</th>
-              <th style="text-align: center; width: 100px">Score</th>
-            </tr>
-          </thead>
-          <tbody id="sba-student-list-body"></tbody>
-        </table>
-      </div>
-      <div class="exam-grading-actions">
-        <button id="save-sba-scores-btn" class="activity-btn primary">
-          <span class="material-symbols-outlined">save</span> Save SBA Records
-        </button>
-      </div>
     </div>
+  </div>
 
-    <!-- Exam Grading Container -->
-    <div id="exam-grading-container" class="hidden">
-      <div class="exam-grading-header">
-        <h3 id="exam-grading-title">Subject Grading</h3>
-      </div>
-      <div class="exam-table-responsive">
-        <table class="exam-grading-table">
-          <thead>
-            <tr>
-              <th>Student Name</th>
-              <th style="text-align: center; width: 100px">Score</th>
-            </tr>
-          </thead>
-          <tbody id="exam-student-list-body"></tbody>
-        </table>
-      </div>
-      <div class="exam-grading-actions">
-        <button id="save-exam-scores-btn" class="activity-btn primary">
-          <span class="material-symbols-outlined">save</span> Save Exam Records
-        </button>
-        <!-- <button
+  <!-- Exam Grading Container -->
+  <div id="exam-grading-container" class="hidden">
+    <div class="exam-grading-header">
+      <h3 id="exam-grading-title">Subject Grading</h3>
+    </div>
+    <div class="exam-table-responsive">
+      <table class="exam-grading-table">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th style="text-align: center; width: 100px">Score</th>
+          </tr>
+        </thead>
+        <tbody id="exam-student-list-body"></tbody>
+      </table>
+    </div>
+    <div class="exam-grading-actions">
+      <button id="save-exam-scores-btn" class="activity-btn primary">
+        <span class="material-symbols-outlined">save</span> Save Exam Records
+      </button>
+      <!-- <button
           id="nextExamStudentBtn"
           type="button"
           class="activity-btn secondary"
@@ -252,157 +201,100 @@
           Enter Next Student
         </button> -->
 
-        <button
-          id="goBackFromExamBtn"
-          type="button"
-          class="activity-btn secondary"
-        >
-          Go Back Home
-        </button>
-      </div>
-    </div>
-
-    <!-- Performance Step 1: Cohort Selection -->
-    <form id="performance-step1" class="hidden">
-      <h3>Performance Entry - Step 1</h3>
-      <label>Class:</label>
-      <input
-        type="text"
-        id="perf-step1-grade"
-        readonly
-        placeholder="Select Class"
-        required
-      />
-      <label>Term:</label>
-      <input type="text" id="perf-step1-term" readonly value="3" required />
-      <label>Year:</label>
-      <input type="text" id="perf-step1-year" readonly value="2026" required />
-      <label>Student Name:</label>
-      <input
-        type="text"
-        id="perf-student"
-        readonly
-        placeholder="Tap to select student..."
-        required
-      />
-      <button id="goBackToHomePageFromPerfStep1" type="button">
+      <button id="goBackFromExamBtn" type="button" class="activity-btn secondary">
         Go Back Home
       </button>
-      <button id="nextToPerformanceStep2" type="submit">Next</button>
-    </form>
+    </div>
+  </div>
 
-    <!-- Performance Step 2: Performance Entry -->
-    <form id="ovrPerformance" class="hidden">
-      <h3>Performance Entry - Step 2</h3>
-      <label>Contribution Score (CON):</label>
-      <input type="number" id="con" placeholder="0-5" required />
-      <label>Attendance:</label>
-      <input
-        type="number"
-        id="attendance"
-        placeholder="Max: 78 days"
-        required
-      />
-      <label>Attitude:</label>
-      <input
-        type="text"
-        id="attitude"
-        readonly
-        placeholder="Select Attitude"
-        required
-      />
-      <label>Character/Conduct:</label>
-      <input
-        type="text"
-        id="character"
-        readonly
-        placeholder="Select Conduct"
-        required
-      />
-      <label>Interest:</label>
-      <input
-        type="text"
-        id="interest"
-        readonly
-        placeholder="Select Interest"
-        required
-      />
-      <label>Class Teacher's Remarks:</label>
-      <input
-        type="text"
-        id="ct-remarks"
-        readonly
-        placeholder="Select Remarks"
-        required
-      />
-      <div class="action-buttons">
-        <button id="saveStudentBtn" type="button">Save Student</button>
-        <button id="nextPerformanceStudentBtn" type="button">
-          Enter Next Student
-        </button>
-        <button id="goBackToHomePageFromOvrPerformance" type="button">
-          Go Back Home
+  <!-- Performance Step 1: Cohort Selection -->
+  <form id="performance-step1" class="hidden">
+    <h3>Performance Entry - Step 1</h3>
+    <label>Class:</label>
+    <input type="text" id="perf-step1-grade" readonly placeholder="Select Class" required />
+    <label>Term:</label>
+    <input type="text" id="perf-step1-term" readonly value="3" required />
+    <label>Year:</label>
+    <input type="text" id="perf-step1-year" readonly value="2026" required />
+    <label>Student Name:</label>
+    <input type="text" id="perf-student" readonly placeholder="Tap to select student..." required />
+    <button id="goBackToHomePageFromPerfStep1" type="button">
+      Go Back Home
+    </button>
+    <button id="nextToPerformanceStep2" type="submit">Next</button>
+  </form>
+
+  <!-- Performance Step 2: Performance Entry -->
+  <form id="ovrPerformance" class="hidden">
+    <h3>Performance Entry - Step 2</h3>
+    <label>Contribution Score (CON):</label>
+    <input type="number" id="con" placeholder="0-5" required />
+    <label>Attendance:</label>
+    <input type="number" id="attendance" placeholder="Max: 78 days" required />
+    <label>Attitude:</label>
+    <input type="text" id="attitude" readonly placeholder="Select Attitude" required />
+    <label>Character/Conduct:</label>
+    <input type="text" id="character" readonly placeholder="Select Conduct" required />
+    <label>Interest:</label>
+    <input type="text" id="interest" readonly placeholder="Select Interest" required />
+    <label>Class Teacher's Remarks:</label>
+    <input type="text" id="ct-remarks" readonly placeholder="Select Remarks" required />
+    <div class="action-buttons">
+      <button id="saveStudentBtn" type="button">Save Student</button>
+      <button id="nextPerformanceStudentBtn" type="button">
+        Enter Next Student
+      </button>
+      <button id="goBackToHomePageFromOvrPerformance" type="button">
+        Go Back Home
+      </button>
+    </div>
+  </form>
+
+  <!-- UNIVERSAL PICKER  -->
+
+  <div id="u-picker-overlay" class="pk-overlay hidden">
+    <div class="pk-window">
+      <div class="pk-header">
+        <h2 id="u-picker-title">Select Item</h2>
+        <button id="close-u-picker" class="modal-close-btn" style="width: auto; padding: 8px 20px">
+          Close
         </button>
       </div>
-    </form>
 
-    <!-- UNIVERSAL PICKER  -->
+      <div class="pk-search-area">
+        <input type="text" id="u-picker-search" placeholder="Search..." autocomplete="off" />
+      </div>
 
-    <div id="u-picker-overlay" class="pk-overlay hidden">
-      <div class="pk-window">
-        <div class="pk-header">
-          <h2 id="u-picker-title">Select Item</h2>
-          <button
-            id="close-u-picker"
-            class="modal-close-btn"
-            style="width: auto; padding: 8px 20px"
-          >
-            Close
-          </button>
-        </div>
+      <div id="u-picker-list" class="pk-body">
+        <div class="loading">Loading items...</div>
+      </div>
 
-        <div class="pk-search-area">
-          <input
-            type="text"
-            id="u-picker-search"
-            placeholder="Search..."
-            autocomplete="off"
-          />
-        </div>
-
-        <div id="u-picker-list" class="pk-body">
-          <div class="loading">Loading items...</div>
-        </div>
-
-        <div class="pk-footer">
-          <small id="u-picker-stat">Items available</small>
-        </div>
+      <div class="pk-footer">
+        <small id="u-picker-stat">Items available</small>
       </div>
     </div>
-    <!-- VIEW ALL STUDENTS MODAL WINDOW -->
-    <div id="modal-overlay" class="modal-overlay hidden">
-      <div id="directory-modal" class="modal-window">
-        <div class="modal-header">
-          <h2 id="modal-title">Student Directory</h2>
-          <button id="close-modal-btn" class="modal-close-btn activity-btn">
-            Close
-          </button>
-        </div>
-        <div class="modal-actions">
-          <input
-            type="text"
-            id="directory-search"
-            placeholder="Search by name or ID..."
-          />
-        </div>
-        <div id="directory-list" class="modal-body"></div>
-        <div class="modal-footer">
-          <small>Total Students: <span id="total-count">0</span></small>
-          <small id="sync-status" class="sync-status">Status: Unknown</small>
-        </div>
+  </div>
+  <!-- VIEW ALL STUDENTS MODAL WINDOW -->
+  <div id="modal-overlay" class="modal-overlay hidden">
+    <div id="directory-modal" class="modal-window">
+      <div class="modal-header">
+        <h2 id="modal-title">Student Directory</h2>
+        <button id="close-modal-btn" class="modal-close-btn activity-btn">
+          Close
+        </button>
+      </div>
+      <div class="modal-actions">
+        <input type="text" id="directory-search" placeholder="Search by name or ID..." />
+      </div>
+      <div id="directory-list" class="modal-body"></div>
+      <div class="modal-footer">
+        <small>Total Students: <span id="total-count">0</span></small>
+        <small id="sync-status" class="sync-status">Status: Unknown</small>
       </div>
     </div>
+  </div>
 
-    <script type="module" src="./JS/App.js"></script>
-  </body>
+  <script type="module" src="./JS/App.js"></script>
+</body>
+
 </html>
