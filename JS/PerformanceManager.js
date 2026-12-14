@@ -278,7 +278,7 @@ function setupFormValidation() {
 
     // Validation for Attendance - 0 to 78 days
     if (activeInput.id === "attendance") {
-      validateNumberRange(activeInput, 0, 78);
+      validateNumberRange(activeInput, 0, 74);
     }
   });
 }
