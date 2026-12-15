@@ -1,0 +1,106 @@
+
+This is the code to check whether performance has been entered for a certain cohort in your console
+
+
+const request = indexedDB.open("RataSchoolDB");
+
+request.onsuccess = (event) => {
+  const db = event.target.result;
+  const transaction = db.transaction("master_records", "readonly");
+  const store = transaction.objectStore("master_records");
+  const index = store.index("classKey");
+  
+  // Update this if your Basic 4 key is different (e.g., "B4-T2-Y2026")
+  const targetClass = "B1-T1-Y2026"; 
+  const report = [];
+
+  index.openCursor(IDBKeyRange.only(targetClass)).onsuccess = (e) => {
+    const cursor = e.target.result;
+    if (cursor) {
+      const s = cursor.value;
+      const p = s.performance || {};
+
+      // Check for the specific fields you mentioned
+      const isComplete = p.attendance && p.attitude && p.character && p.interest && p.ctRemarks;
+
+      report.push({
+        "Student": s.info?.fullName || s.id.split('_').slice(0, 2).join(' '),
+        "Attendance": p.attendance ? "✅" : "❌",
+        "Attitude": p.attitude ? "✅" : "❌",
+        "Character": p.character ? "✅" : "❌",
+        "Interest": p.interest ? "✅" : "❌",
+        "Remarks": p.ctRemarks ? "✅" : "❌",
+        "Status": isComplete ? "COMPLETE" : "INCOMPLETE"
+      });
+      cursor.continue();
+    } else {
+      console.log(`%c Performance Form Status: ${targetClass} `, 'background: #222; color: #00e676; font-size: 14px; padding: 4px;');
+      
+      if (report.length === 0) {
+        console.warn("No students found. Check if the classKey matches 'B4-T2-Y2026'.");
+      } else {
+        console.table(report);
+        
+        // Quick Summary
+        const missing = report.filter(r => r.Status === "INCOMPLETE").length;
+        if (missing === 0) {
+          console.log("%c All forms are 100% complete! 🎉", "color: green; font-weight: bold;");
+        } else {
+          console.log(`%c Attention: ${missing} students still have incomplete forms.`, "color: orange; font-weight: bold;");
+        }
+      }
+    }
+  };
+};
+
+
+
+
+
+
+
+
+
+THIS IS FOR CHECKING SBA AND EXAM SCORES, IF THEY HAVE BEEN ENTERED FOR A PARTICULAR cohort
+
+
+const request = indexedDB.open("RataSchoolDB");
+
+request.onsuccess = (event) => {
+  const db = event.target.result;
+  const transaction = db.transaction("master_records", "readonly");
+  const store = transaction.objectStore("master_records");
+  const index = store.index("classKey");
+  
+  const targetClass = "B1-T1-Y2026"; 
+  const students = [];
+
+  // Filter only for Basic 4
+  index.openCursor(IDBKeyRange.only(targetClass)).onsuccess = (e) => {
+    const cursor = e.target.result;
+    if (cursor) {
+      students.push(cursor.value);
+      cursor.continue();
+    } else {
+      if (students.length === 0) {
+        console.warn(`No students found for ${targetClass}. Check if the classKey is correct.`);
+        return;
+      }
+
+      const report = students.map(s => {
+        const sbaCount = s.sbaScores ? Object.keys(s.sbaScores).length : 0;
+        const examCount = s.examScores ? Object.keys(s.examScores).length : 0;
+
+        return {
+          "Student Name": s.info?.fullName || s.id.split('_').slice(0, 2).join(' '),
+          "SBA Subjects": sbaCount,
+          "Exam Subjects": examCount,
+          "Status": (sbaCount > 0 && examCount > 0) ? "📝 In Progress / Done" : "⭕ Empty"
+        };
+      });
+
+      console.log(`%c Performance Report for ${targetClass} `, 'background: #222; color: #bada55; font-size: 14px;');
+      console.table(report);
+    }
+  };
+};
